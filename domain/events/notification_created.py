@@ -1,6 +1,5 @@
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
 from domain.events.base_event import DomainEvent
 from domain.value_objects.channel import Channel
 from domain.value_objects.priority import Priority
@@ -13,4 +12,3 @@ class NotificationCreated(DomainEvent):
     content: str
     subject: str | None = None
     template_id: uuid.UUID | None = None
-    scheduled_at: datetime | None = None

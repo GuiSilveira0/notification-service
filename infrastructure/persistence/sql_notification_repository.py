@@ -8,7 +8,6 @@ from domain.value_objects.channel import Channel
 from domain.value_objects.priority import Priority
 from domain.value_objects.status import Status
 from domain.value_objects.email_address import EmailAddress
-from domain.value_objects.phone_number import PhoneNumber
 from infrastructure.persistence.models import NotificationModel
 
 class SqlNotificationRepository(NotificationRepository):
@@ -20,7 +19,6 @@ class SqlNotificationRepository(NotificationRepository):
             id = notification.id,
             recipient_name = notification.recipient.name,
             recipient_email = str(notification.recipient.email) if notification.recipient.email is not None else None,
-            recipient_phone = str(notification.recipient.phone) if notification.recipient.phone is not None else None,
             recipient_webhook_url = notification.recipient.webhook_url,
             recipient_metadata = notification.recipient.metadata,
             channel = notification.channel.value,
@@ -32,7 +30,6 @@ class SqlNotificationRepository(NotificationRepository):
             meta_data = notification.metadata,
             attempts = notification.attempts,
             max_attempts = notification.max_attempts,
-            scheduled_at = notification.scheduled_at,
             sent_at = notification.sent_at,
             failed_at = notification.failed_at,
             failure_reason = notification.failure_reason,
@@ -58,7 +55,6 @@ class SqlNotificationRepository(NotificationRepository):
             metadata=model.recipient_metadata or {},
             webhook_url=model.recipient_webhook_url,
             email=EmailAddress(model.recipient_email) if model.recipient_email is not None else None,
-            phone=PhoneNumber(model.recipient_phone) if model.recipient_phone is not None else None,
         )
 
         notification = Notification(
@@ -70,7 +66,6 @@ class SqlNotificationRepository(NotificationRepository):
             template_id=model.template_id,
             metadata=model.meta_data or {},
             max_attempts=model.max_attempts,
-            scheduled_at=model.scheduled_at,
             id=model.id,
         )
 

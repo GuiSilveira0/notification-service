@@ -1,11 +1,10 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 from domain.entities.notification import Notification
 from domain.entities.recipient import Recipient
 from domain.value_objects.channel import Channel
 from domain.value_objects.email_address import EmailAddress
-from domain.value_objects.phone_number import PhoneNumber
 from domain.value_objects.priority import Priority
 from domain.value_objects.status import Status
 from infrastructure.persistence.sql_notification_repository import SqlNotificationRepository
@@ -16,7 +15,6 @@ def make_notification(**overrides) -> Notification:
         name="Maria",
         metadata={"locale": "pt-BR"},
         email=EmailAddress("maria@example.com"),
-        phone=PhoneNumber("+5511999998888"),
         webhook_url="https://example.com/hook",
     )
     params = dict(
@@ -62,7 +60,6 @@ async def test_save_and_get_by_id_roundtrip(session_factory, created_ids):
     assert loaded.metadata == original.metadata
     assert loaded.attempts == 0
     assert loaded.max_attempts == 5
-    assert loaded.scheduled_at is None
     assert loaded.sent_at is None
     assert loaded.failed_at is None
     assert loaded.failure_reason is None
@@ -77,7 +74,6 @@ async def test_recipient_is_rehydrated(session_factory, created_ids):
 
     assert loaded.recipient.name == "Maria"
     assert loaded.recipient.email == EmailAddress("maria@example.com")
-    assert loaded.recipient.phone == PhoneNumber("+5511999998888")
     assert loaded.recipient.webhook_url == "https://example.com/hook"
     assert loaded.recipient.metadata == {"locale": "pt-BR"}
 
@@ -98,7 +94,6 @@ async def test_recipient_with_optional_fields_none(session_factory, created_ids)
 
     assert loaded.channel == Channel.WEBHOOK
     assert loaded.recipient.email is None
-    assert loaded.recipient.phone is None
     assert loaded.recipient.webhook_url == "https://example.com/x"
     assert loaded.subject is None
     assert loaded.template_id is None
@@ -154,8 +149,10 @@ async def test_failed_notification_persists_reason(session_factory, created_ids)
 
 
 async def test_datetimes_are_stored_as_utc_aware(session_factory, created_ids):
-    scheduled = datetime.now(timezone.utc) + timedelta(hours=1)
-    original = make_notification(scheduled_at=scheduled)
+    original = make_notification()
+    original.mark_as_queued()
+    original.mark_as_processing()
+    original.mark_as_sent()
     created_ids.append(original.id)
 
     await save_and_commit(session_factory, original)
@@ -164,8 +161,8 @@ async def test_datetimes_are_stored_as_utc_aware(session_factory, created_ids):
     assert loaded.created_at.tzinfo is not None
     assert loaded.created_at.utcoffset() == timedelta(0)
     assert loaded.created_at == original.created_at
-    assert loaded.scheduled_at == scheduled
-    assert loaded.scheduled_at.utcoffset() == timedelta(0)
+    assert loaded.sent_at == original.sent_at
+    assert loaded.sent_at.utcoffset() == timedelta(0)
 
 
 async def test_rehydrated_entity_has_no_pending_events(session_factory, created_ids):

@@ -48,13 +48,13 @@ async def test_save_and_get_by_id_roundtrip(session_factory, created_template_id
 
 
 async def test_template_without_subject(session_factory, created_template_ids):
-    original = make_template(channel=Channel.SMS, subject_template=None)
+    original = make_template(channel=Channel.WEBHOOK, subject_template=None)
     created_template_ids.append(original.id)
 
     await save_and_commit(session_factory, original)
     loaded = await get_by_id(session_factory, original.id)
 
-    assert loaded.channel == Channel.SMS
+    assert loaded.channel == Channel.WEBHOOK
     assert loaded.subject_template is None
 
 

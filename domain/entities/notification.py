@@ -24,7 +24,6 @@ class Notification:
         template_id: uuid.UUID | None = None,
         metadata: dict | None = None,
         max_attempts: int = 3,
-        scheduled_at: datetime | None = None,
         id: uuid.UUID | None = None,
     ):
         self.id = id or uuid.uuid4()
@@ -38,7 +37,6 @@ class Notification:
         self.metadata = metadata or {}
         self.attempts = 0
         self.max_attempts = max_attempts
-        self.scheduled_at = scheduled_at
         self.sent_at = None
         self.failed_at = None
         self.failure_reason = None
@@ -54,7 +52,6 @@ class Notification:
             content=self.content,
             subject=self.subject,
             template_id=self.template_id,
-            scheduled_at=self.scheduled_at,
         ))
 
     def _add_event(self, event: DomainEvent):
