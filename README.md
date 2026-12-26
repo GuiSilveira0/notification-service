@@ -2,8 +2,6 @@
 
 Serviço de notificações multicanal (webhook e email) em **Python + FastAPI**, organizado com **Domain-Driven Design**. A API recebe o pedido, grava no PostgreSQL e coloca na fila. Workers independentes consomem a fila e entregam, com **retry e backoff exponencial** e **dead letter queue** quando as tentativas acabam.
 
-Projeto de estudo e portfólio. Pontos que um deploy real precisaria tratar estão em [Considerações para produção](#considerações-para-produção).
-
 ## Como funciona
 
 ```mermaid
